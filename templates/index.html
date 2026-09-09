@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NovelForge — Webnovel Extractor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+  <div class="bg-texture"></div>
+  <div class="ink-blot blot-1"></div>
+  <div class="ink-blot blot-2"></div>
+  <div class="ink-blot blot-3"></div>
+
+  <header class="site-header">
+    <div class="logo-mark">
+      <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 4h20l8 8v28H8V4z" fill="#c8a96e" opacity="0.15"/>
+        <path d="M28 4v8h8" stroke="#c8a96e" stroke-width="1.5" fill="none"/>
+        <path d="M8 4h20l8 8v28H8V4z" stroke="#c8a96e" stroke-width="1.5" fill="none"/>
+        <line x1="14" y1="18" x2="30" y2="18" stroke="#c8a96e" stroke-width="1.2"/>
+        <line x1="14" y1="23" x2="30" y2="23" stroke="#c8a96e" stroke-width="1.2"/>
+        <line x1="14" y1="28" x2="24" y2="28" stroke="#c8a96e" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <h1 class="site-title">NovelForge</h1>
+    <p class="site-tagline">Transform webnovels into beautiful, portable books</p>
+  </header>
+
+  <main class="main-content">
+    <!-- Supported sites badge strip -->
+    <div class="sites-strip">
+      <span class="sites-label">Supported</span>
+      <div class="sites-list">
+        <span class="site-chip">wuxiaworld.site</span>
+        <span class="site-chip">lightnovelpub.me</span>
+        <span class="site-chip">novelbin.me/com</span>
+        <span class="site-chip">novelfull.net/com</span>
+        <span class="site-chip">novelcool.com</span>
+        <span class="site-chip">fictionme.net</span>
+        <span class="site-chip">empirenovel.com</span>
+        <span class="site-chip">asianovel.net</span>
+        <span class="site-chip">novelnow.com</span>
+        <span class="site-chip">WordPress blogs</span>
+      </div>
+    </div>
+
+    <!-- Main conversion card -->
+    <div class="forge-card">
+      <div class="card-inner">
+        <div class="form-section">
+          <label class="field-label" for="novel-url">Novel URL</label>
+          <div class="url-input-wrap">
+            <span class="url-icon">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M12.586 4.586a2 2 0 112.828 2.828l-3 3a2 2 0 01-2.828 0 1 1 0 00-1.414 1.414 4 4 0 005.656 0l3-3a4 4 0 00-5.656-5.656l-1.5 1.5a1 1 0 101.414 1.414l1.5-1.5zm-5 5a2 2 0 012.828 0 1 1 0 101.414-1.414 4 4 0 00-5.656 0l-3 3a4 4 0 105.656 5.656l1.5-1.5a1 1 0 10-1.414-1.414l-1.5 1.5a2 2 0 11-2.828-2.828l3-3z" fill="currentColor"/></svg>
+            </span>
+            <input type="url" id="novel-url" class="url-input" placeholder="https://novelbin.me/novel/your-novel-title" autocomplete="off"/>
+          </div>
+
+          <div class="options-row">
+            <div class="option-group">
+              <label class="field-label">Output Format</label>
+              <div class="format-toggle">
+                <button class="fmt-btn active" data-fmt="epub">
+                  <span class="fmt-icon">📚</span> EPUB
+                </button>
+                <button class="fmt-btn" data-fmt="pdf">
+                  <span class="fmt-icon">📄</span> PDF
+                </button>
+              </div>
+            </div>
+
+            <div class="option-group">
+              <label class="field-label">Chapter Limit</label>
+              <div class="chapter-limit-wrap">
+                <input type="number" id="chapter-limit" class="chapter-input" placeholder="All" min="1" max="9999"/>
+                <span class="chapter-hint">Leave blank for all</span>
+              </div>
+            </div>
+
+            <div class="option-group">
+              <label class="field-label">Include Images</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="include-images" checked/>
+                <span class="toggle-track">
+                  <span class="toggle-thumb"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <button class="forge-btn" id="forge-btn" onclick="startConversion()">
+            <span class="btn-text">Forge Book</span>
+            <span class="btn-icon">⚒</span>
+          </button>
+        </div>
+
+        <!-- Progress section (hidden by default) -->
+        <div class="progress-section" id="progress-section" style="display:none">
+          <div class="progress-header">
+            <div class="novel-info-display" id="novel-info-display"></div>
+            <div class="status-badge" id="status-badge">Initializing...</div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+          </div>
+          <p class="progress-message" id="progress-message">Starting conversion...</p>
+          <div class="chapter-counter" id="chapter-counter" style="display:none">
+            <span class="counter-icon">📖</span>
+            <span id="chapter-count-text"></span>
+          </div>
+        </div>
+
+        <!-- Download section (hidden by default) -->
+        <div class="download-section" id="download-section" style="display:none">
+          <div class="success-icon">✨</div>
+          <h3 class="download-title" id="download-title">Your book is ready!</h3>
+          <p class="download-subtitle" id="download-subtitle"></p>
+          <a class="download-btn" id="download-link" href="#" download>
+            <span>Download</span>
+            <span class="dl-icon">⬇</span>
+          </a>
+          <button class="reset-btn" onclick="resetForm()">Convert another novel</button>
+        </div>
+
+        <!-- Error section (hidden by default) -->
+        <div class="error-section" id="error-section" style="display:none">
+          <div class="error-icon">⚠️</div>
+          <h3 class="error-title">Conversion Failed</h3>
+          <p class="error-message" id="error-message"></p>
+          <button class="reset-btn" onclick="resetForm()">Try again</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Features row -->
+    <div class="features-row">
+      <div class="feature-card">
+        <div class="feat-icon">📑</div>
+        <h3>Table of Contents</h3>
+        <p>Clickable TOC with links to every chapter, in both EPUB and PDF formats.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🖼</div>
+        <h3>Images Included</h3>
+        <p>Cover art and in-chapter illustrations are embedded in the final file.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">⚡</div>
+        <h3>12 Site Support</h3>
+        <p>Dedicated scrapers for every supported site, plus a WordPress fallback.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🎨</div>
+        <h3>Clean Formatting</h3>
+        <p>Professional typography — Times New Roman, proper chapter breaks, no ads.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>NovelForge &mdash; For personal use only. Please respect authors and publishers.</p>
+  </footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

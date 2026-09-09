@@ -39,11 +39,28 @@ app.mount("/outputs", StaticFiles(directory="outputs"), name="outputs")
 jobs: dict = {}
 
 
+# class ConvertRequest(BaseModel):
+#     url: str
+#     format: str  # "pdf" or "epub"
+#     include_images: bool = True
+#     max_chapters: Optional[int] = None  # None = all chapters
+
 class ConvertRequest(BaseModel):
     url: str
-    format: str  # "pdf" or "epub"
+    format: str
     include_images: bool = True
-    max_chapters: Optional[int] = None  # None = all chapters
+
+    # None = entire novel
+    max_chapters: Optional[int] = None
+
+    # New
+    start_chapter: Optional[int] = None
+    end_chapter: Optional[int] = None
+
+    # Keep requests polite
+    request_delay: float = 0.75
+
+    
 
 
 class JobStatus(BaseModel):
@@ -158,6 +175,41 @@ async def run_conversion(job_id: str, req: ConvertRequest):
             progress=100,
             download_url=f"/download/{output_filename}",
         )
+
+# ------------------Untested (Modifications to fit in Primodial Translation---------------------- #
+
+
+        chapters = await asyncio.to_thread(
+            scraper.get_chapter_list,
+            req.url,
+            novel_data,
+        )
+
+        if not chapters:
+            update(
+                "error",
+                "No chapters found. The novel may be empty "
+                "or the page structure may have changed.",
+                progress=0,
+            )
+            return
+
+        # Optional chapter range
+        if req.start_chapter is not None or req.end_chapter is not None:
+
+            start = req.start_chapter or 1
+            end = req.end_chapter or len(chapters)
+
+            chapters = chapters[start - 1:end]
+
+        # Optional maximum
+        if req.max_chapters:
+            chapters = chapters[:req.max_chapters]
+
+
+# --------------------------------------------------------------------------------------------- #
+
+
 
     except Exception as e:
         logger.exception("Conversion failed for job %s", job_id)

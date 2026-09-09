@@ -27,6 +27,7 @@ from .royalroad              import RoyalRoadScraper
 from .novelsonline           import NovelsOnlineScraper
 from .fanmtl                 import FanMTLScraper
 from .ranovel                import RanovelScraper
+from .primordialtranslation import PrimordialTranslationScraper
 from .generic_wordpress      import WordPressScraper
 from .universal              import UniversalScraper
 
@@ -58,6 +59,7 @@ SCRAPER_MAP = {
     "novelsonline.org":            NovelsOnlineScraper,
     "fanmtl.com":                  FanMTLScraper,
     "ranovel.com":                 RanovelScraper,
+    "primodialtranslation.com": PrimordialTranslationScraper,
 }
 
 
